@@ -1,0 +1,39 @@
+FİTHOCAM 2.0 — Hoca ve öğrenci uygulaması
+
+NE YAPAR?
+- Hoca: öğrenci ekler (telefon + şifre), program hazırlar ve gönderir, öğrencinin
+  antrenmanlarını, kilosunu, geri bildirimini görür, not yazar.
+- Öğrenci: hocanın verdiği telefon ve şifreyle girer, programını uygular;
+  kayıtları otomatik olarak hocaya gider.
+- Veriler Firebase'de (Google) tutulur; telefon değişse de kaybolmaz.
+
+BİR KEZ YAPILACAKLAR
+1) Firebase güvenlik kuralları:
+   console.firebase.google.com > FitHocam > Firestore > Rules sekmesi.
+   Oradakini sil, bu klasördeki firestore.rules dosyasının içeriğini yapıştır, Publish de.
+2) GitHub'a yükle (APK ve web linki otomatik oluşur):
+   - Bu klasörün içindekileri deponun ana dizinine yükle (Add file > Upload files).
+   - Gizli ".github" klasörü yüklenmezse: Add file > Create new file ile
+     .github/workflows/apk.yml ve .github/workflows/web.yml dosyalarını aynı içerikle oluştur.
+3) Web linki için: depoda Settings > Pages > Source: "GitHub Actions" seç.
+   Actions sekmesinde "Web" çalışınca linkin çıkar: https://KULLANICI.github.io/DEPO/
+4) APK: Actions sekmesinde "APK oluştur" bitince altındaki "FitHocam-apk" dosyasını indir.
+
+İLK GİRİŞ (HOCA)
+- Uygulamayı aç > "Hoca Girişi" > "Hesap Oluştur" > kemalturan25@hotmail.com ve şifre.
+- Ayarlar > Uygulama Linki'ne web ya da APK linkini yaz; öğrenciye giden mesaja eklenir.
+- Eski uygulamadaki kayıtların için: eski uygulamada Özet > Yedeği İndir,
+  yeni uygulamada Ayarlar > Eski Kayıtları Aktar.
+
+ÖĞRENCİ EKLEME
+- Öğrenciler > + Öğrenci > ad, telefon (şifre otomatik gelir) > Kaydet.
+- "WhatsApp ile Gönder" giriş bilgisini öğrencinin numarasına yollar.
+- Program Ata > program türü > gün ve bölge > hareket, set, tekrar, not > Kaydet.
+- Şifresini unutan öğrenciye: öğrencinin sayfası > Yeni Şifre Ver.
+
+APK HAKKINDA
+- Uygulama kimliği com.fithocam.app; eski sürümle yan yana kurulur. Kayıtları aktardıktan
+  sonra eskisini silebilirsin.
+- APK'lar app/fithocam.jks anahtarıyla imzalanır; bu dosyayı silme, yoksa güncellemeler
+  eski sürümün üzerine kurulamaz.
+- Güncelleme yaparken app/build.gradle içindeki versionCode'u bir artır.

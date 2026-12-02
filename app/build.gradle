@@ -1,0 +1,29 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.yarimvucut.app'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.fithocam.app'
+        minSdk 24
+        targetSdk 34
+        versionCode 4
+        versionName '2.0'
+    }
+    signingConfigs {
+        fit {
+            storeFile file('fithocam.jks')
+            storePassword 'fithocam2026'
+            keyAlias 'fithocam'
+            keyPassword 'fithocam2026'
+        }
+    }
+    buildTypes {
+        debug { signingConfig signingConfigs.fit }
+        release { minifyEnabled false; signingConfig signingConfigs.fit }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies {
+    implementation 'androidx.webkit:webkit:1.11.0'
+    implementation 'androidx.core:core:1.13.1'
+}

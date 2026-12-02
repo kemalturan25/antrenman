@@ -1,0 +1,30 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function coach() { return signedIn() && request.auth.token.email == 'kemalturan25@hotmail.com'; }
+    function me(key) {
+      return signedIn() && get(/databases/$(database)/documents/logins/$(key)).data.email == request.auth.token.email;
+    }
+    match /logins/{key} {
+      allow get: if true;
+      allow list, create, update, delete: if coach();
+    }
+    match /users/{key} {
+      allow read: if coach() || me(key);
+      allow create, delete: if coach();
+      allow update: if coach() || (me(key)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['weights', 'recent', 'last', 'seen', 'prof']));
+      match /sessions/{sid} {
+        allow read, write: if coach() || me(key);
+      }
+    }
+    match /templates/{id} {
+      allow read, write: if coach();
+    }
+    match /meta/{id} {
+      allow read: if signedIn();
+      allow write: if coach();
+    }
+  }
+}
