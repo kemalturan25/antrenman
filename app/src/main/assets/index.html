@@ -643,7 +643,7 @@ isCoach=!!(AU&&AU.coach);lockProg=!!(AU&&!AU.coach);
 try{cseen=JSON.parse(localStorage.getItem('fh-seen')||'{}')||{}}catch(e){cseen={}}
 const auSave=()=>{try{AU?localStorage.setItem('fh-auth2',JSON.stringify(AU)):localStorage.removeItem('fh-auth2')}catch(e){}};
 const lget=(k,f)=>{try{return localStorage.getItem(k)??f}catch(e){return f}},lset=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-const appLink=()=>lget('fh-link','');
+const appLink=()=>lget('fh-link',''),DEF_APK='https://github.com/kemalturan25/antrenman/releases/download/apk/FitHocam.apk',DEF_WEB='https://kemalturan25.github.io/antrenman/';
 const normPhone=v=>{let d=String(v||'').replace(/\D/g,'');if(d.length===12&&d.startsWith('90'))d=d.slice(2);if(d.length===11&&d.startsWith('0'))d=d.slice(1);return d};
 const okPhone=d=>/^\d{10}$/.test(d);
 const fmtPhone=d=>d&&d.length===10?`0${d.slice(0,3)} ${d.slice(3,6)} ${d.slice(6,8)} ${d.slice(8)}`:(d||'');
@@ -788,7 +788,7 @@ function vAddStu(){if(!nf)nf={name:'',phone:'',pw:genPw(),goal:'',kg:''};
 <h2>Hedefi</h2><div class="regs wrap">${GOALS.map(g=>`<button class="seg ${nf.goal===g?'on':''}" data-act="nfg" data-g="${g}" aria-pressed="${nf.goal===g}">${g}</button>`).join('')}</div>
 <label class="fld"><span class="mut sm">Başlangıç Kilosu (isteğe bağlı)</span><input inputmode="decimal" data-nf="kg" value="${esc(nf.kg)}" placeholder="kg"></label>
 <button class="go" data-act="nfsave" ${busy?'disabled':''}>${busy?'Kaydediliyor…':'Öğrenciyi Kaydet'}</button>`}
-function credMsg(c){const l=appLink();return `Merhaba ${c.name.split(' ')[0]}! FitHocam giriş bilgilerin:\nTelefon: ${fmtPhone(c.phone)}\nŞifre: ${c.pw}${l?'\nUygulama: '+l:''}\nGiriş yaptıktan sonra şifreni Özet > Hesabım bölümünden değiştirebilirsin.`}
+function credMsg(c){const l=appLink();return `Merhaba ${c.name.split(' ')[0]}! FitHocam giriş bilgilerin:\nTelefon: ${fmtPhone(c.phone)}\nŞifre: ${c.pw}${l?'\nUygulama: '+l:'\nAndroid uygulaması: '+DEF_APK+'\niPhone için (tarayıcıda aç): '+DEF_WEB}\nGiriş yaptıktan sonra şifreni Özet > Hesabım bölümünden değiştirebilirsin.`}
 function vCred(){const c=cred;if(!c){view='coach';return vCoach()}
  return hdr(c.reset?'Yeni Şifre':'Öğrenci Kaydedildi','stuback')+`<div class="card pad credc"><b class="tl2">${esc(c.name)}</b><div class="crow"><span class="mut sm">Telefon</span><b class="num">${esc(fmtPhone(c.phone))}</b></div><div class="crow"><span class="mut sm">Şifre</span><b class="num big">${esc(c.pw)}</b></div><span class="mut xs">Şifre bir daha gösterilmez. Şimdi gönder ya da not al.</span></div>
 <button class="go wa" data-act="credwa">WhatsApp ile Gönder</button><button class="go3" data-act="credcp">Başka Yolla Paylaş</button>
@@ -874,7 +874,7 @@ function vSet(){const l=appLink();
  return `<header class="top"><h1>Ayarlar</h1></header>
 <div class="card pad"><span class="lbl">Hesap</span><b>${esc(AU?AU.email:'')}</b><span class="mut sm">Hoca hesabı</span></div>
 <label class="fld"><span class="mut sm">Uygulama Linki</span><input type="url" data-link="1" value="${esc(l)}" placeholder="https://…" autocapitalize="off"></label>
-<span class="mut xs" style="margin-top:-8px">Öğrenciye giden giriş mesajına eklenir. Web linkini ya da APK indirme linkini yaz.</span>
+<span class="mut xs" style="margin-top:-8px">Boş bırakırsan mesaja Android (APK) ve iPhone (web) linkleri otomatik eklenir.</span>
 ${window.AndroidApp&&AndroidApp.setReminder?`<div class="card pad"><span class="lbl">Antrenman Hatırlatması</span><div class="wrow"><input type="time" data-rem="t" value="${esc((S.rem&&S.rem.t)||'18:00')}" aria-label="Hatırlatma saati"><label class="rowl sm"><input type="checkbox" data-rem="on" ${!S.rem||S.rem.on?'checked':''}>Açık</label></div></div>`:''}
 <button class="go3" data-act="pw">Şifremi Değiştir</button><button class="go3" data-act="csync">Verileri Yenile</button>
 <div class="card pad"><span class="lbl">Eski Kayıtları Aktar</span><span class="mut sm">Eski uygulamada Özet › Yedeği İndir ile aldığın dosyayı seç; antrenmanların hesabına eklenir.</span><label class="go3 fl">Yedek Dosyası Seç<input type="file" accept=".json,application/json" data-bk="1" class="fin" aria-label="Yedek dosyası seç"></label></div>

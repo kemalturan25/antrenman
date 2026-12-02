@@ -1,5 +1,7 @@
 name: APK oluştur
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -9,5 +11,13 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
       - run: chmod +x gradlew && ./gradlew assembleDebug
+      - run: cp app/build/outputs/apk/debug/app-debug.apk FitHocam.apk
       - uses: actions/upload-artifact@v4
-        with: { name: FitHocam-apk, path: app/build/outputs/apk/debug/app-debug.apk }
+        with: { name: FitHocam-apk, path: FitHocam.apk }
+      - name: İndirme linkini güncelle
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete apk --yes --cleanup-tag || true
+          gh release create apk FitHocam.apk --title "FitHocam (Android)" --notes "Telefona kurmak için FitHocam.apk dosyasına dokun." --latest

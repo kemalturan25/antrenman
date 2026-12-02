@@ -17,11 +17,14 @@ BİR KEZ YAPILACAKLAR
      .github/workflows/apk.yml ve .github/workflows/web.yml dosyalarını aynı içerikle oluştur.
 3) Web linki için: depoda Settings > Pages > Source: "GitHub Actions" seç.
    Actions sekmesinde "Web" çalışınca linkin çıkar: https://KULLANICI.github.io/DEPO/
-4) APK: Actions sekmesinde "APK oluştur" bitince altındaki "FitHocam-apk" dosyasını indir.
+4) APK: her güncellemede otomatik yenilenen sabit indirme linki:
+   https://github.com/kemalturan25/antrenman/releases/download/apk/FitHocam.apk
+   Web (iPhone ve bilgisayar için): https://kemalturan25.github.io/antrenman/
 
 İLK GİRİŞ (HOCA)
 - Uygulamayı aç > "Hoca Girişi" > "Hesap Oluştur" > kemalturan25@hotmail.com ve şifre.
-- Ayarlar > Uygulama Linki'ne web ya da APK linkini yaz; öğrenciye giden mesaja eklenir.
+- Öğrenciye giden giriş mesajına APK ve web linkleri otomatik eklenir
+  (istersen Ayarlar > Uygulama Linki ile değiştirebilirsin).
 - Eski uygulamadaki kayıtların için: eski uygulamada Özet > Yedeği İndir,
   yeni uygulamada Ayarlar > Eski Kayıtları Aktar.
 
