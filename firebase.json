@@ -25,6 +25,15 @@
         ]
       },
       {
+        "source": "**/*.webp",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
         "source": "**/*.png",
         "headers": [
           {
