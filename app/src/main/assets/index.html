@@ -685,7 +685,9 @@ async function tok(){if(!AU)throw new Error('NOAUTH');if(Date.now()<AU.exp-60000
  const r=await fetch(`https://securetoken.googleapis.com/v1/token?key=${FB.key}`,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(AU.rt)});
  const j=await r.json().catch(()=>({}));if(!r.ok){const m=(j.error&&j.error.message)||'TOKEN';if(/TOKEN_EXPIRED|USER_NOT_FOUND|USER_DISABLED|INVALID_REFRESH_TOKEN|INVALID_GRANT_TYPE/.test(m)){logout(true);toast('Oturum süresi doldu, tekrar giriş yap.')}throw new Error(m)}
  AU.id=j.id_token;AU.rt=j.refresh_token;AU.exp=Date.now()+(+j.expires_in||3600)*1000;auSave();return AU.id}
-async function fsq(method,path,body,q,anon){const h={'Content-Type':'application/json'};if(!anon)h.Authorization='Bearer '+await tok();
+let NETN=0;
+async function fsq(...a){NETN++;try{return await fsq0(...a)}finally{NETN--}}
+async function fsq0(method,path,body,q,anon){const h={'Content-Type':'application/json'};if(!anon)h.Authorization='Bearer '+await tok();
  const r=await fetch(FSB+'/'+path+'?'+(q?q+'&':'')+'key='+FB.key,{method,headers:h,body:body?JSON.stringify(body):undefined});
  if(r.status===404&&method==='GET')return null;const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error((j.error&&j.error.status)||String(r.status));e.code=r.status;throw e}return j}
 const fenc=o=>({fields:Object.fromEntries(Object.entries(o).map(([k,v])=>[k,{stringValue:typeof v==='string'?v:JSON.stringify(v)}]))});
@@ -1138,7 +1140,7 @@ function fit(){for(const el of app.querySelectorAll('.fit')){el.style.fontSize='
  const t=[...app.querySelectorAll('.dc .xl')];if(t.length){const m=Math.min(...t.map(e=>parseFloat(getComputedStyle(e).fontSize)));t.forEach(e=>e.style.fontSize=m+'px')}}
 addEventListener('resize',()=>fit());
 if(document.fonts){document.fonts.ready.then(fit);document.fonts.addEventListener('loadingdone',fit)}
-const go=v=>{view=v;render(true)};
+const go=v=>{view=v;render(true);if(updTo)setTimeout(tryUpd,900)};
 const ask=(msg,ok,fn,danger)=>{sheet={msg,ok,fn,danger};render(false)};
 const b64=bl=>new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]);fr.readAsDataURL(bl)});
 const NATIVE=()=>window.AndroidApp&&typeof AndroidApp.shareFile==='function';
@@ -1254,8 +1256,25 @@ setInterval(()=>{
  paintRest();const el=$('#el');if(el)el.textContent=elapsed();if(S.crun)for(const id of ['#ct','#ct2','#ct3']){const q=$(id);if(q)q.textContent=clock(cel())}},1000);
 
 function applyRem(){try{if(window.AndroidApp&&AndroidApp.setReminder){const r=S.rem||{on:true,t:'18:00'},[h,m]=String(r.t).split(':').map(Number);AndroidApp.setReminder(!!r.on,h||18,m||0);if(AndroidApp.setReminderDays)AndroidApp.setReminderDays(tdays().map(d=>d+1).join(','))}}catch(e){}}
+try{const v=sessionStorage.getItem('fh-view');sessionStorage.removeItem('fh-view');if(AU&&['coach','progs','stats','hist'].includes(v))view=v}catch(e){}
 render(true);autoClose();applyRem();if(CLOUD&&AU)cloudSync(true);
-if('serviceWorker' in navigator&&location.protocol==='https:'&&!/androidplatform\.net$/.test(location.hostname)&&!window.AndroidApp)navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* ---- web: her açılışta güncel sürüm. BUILD ve version.json yayınlarken damgalanır; damga yoksa (APK, deneme) çalışmaz ---- */
+const BUILD='__BUILD__';
+let updTo='',updAt=0;
+const WEBV=CLOUD&&!window.AndroidApp&&!BUILD.startsWith('__');
+/* yarım kalan yazı, form ya da antrenman varken yenileme yapılmaz, uygun ekrana geçince yapılır */
+function updSafe(){if(NETN||busy||sheet)return false;const e=document.activeElement;if(e&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName))return false;
+ if(view==='auth')return !af.id&&!af.pw;
+ if(view==='stu'){const u=STU.find(x=>x.key===stuSel);return !u||cnote===(u.note||'')}
+ return ['home','coach','progs','tpl','stats','hist','wait'].includes(view)}
+async function tryUpd(){if(!updTo||!updSafe())return;
+ try{const [v,t]=(sessionStorage.getItem('fh-upd')||'').split('|');if(v===updTo&&Date.now()-(+t||0)<120000)return;sessionStorage.setItem('fh-upd',updTo+'|'+Date.now())}catch(e){return}
+ try{await fetch(location.pathname,{cache:'reload'})}catch(e){return}
+ if(!updSafe())return;try{sessionStorage.setItem('fh-view',{stu:'coach',tpl:'progs'}[view]||view)}catch(e){}location.reload()}
+async function chkUpd(){if(!WEBV)return;if(updTo)return tryUpd();if(Date.now()-updAt<15000)return;updAt=Date.now();
+ try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&j.v&&j.v!==BUILD){updTo=String(j.v);tryUpd()}}catch(e){}}
+if(WEBV){chkUpd();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chkUpd()});addEventListener('pageshow',e=>{if(e.persisted)chkUpd()});addEventListener('online',chkUpd)}
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/androidplatform\.net$/.test(location.hostname)&&!window.AndroidApp)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 (async()=>{try{if(window.claude&&claude.use)DL=await claude.use('downloads')}catch(e){}})();
 

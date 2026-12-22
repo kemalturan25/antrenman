@@ -12,6 +12,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Sürüm damgası
+        run: |
+          V="${GITHUB_SHA::10}-${GITHUB_RUN_NUMBER}"
+          grep -q "const BUILD='__BUILD__'" app/src/main/assets/index.html
+          sed -i "s/const BUILD='__BUILD__'/const BUILD='$V'/" app/src/main/assets/index.html
+          printf '{"v":"%s"}' "$V" > app/src/main/assets/version.json
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
