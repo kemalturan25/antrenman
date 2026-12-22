@@ -170,6 +170,8 @@ details[open] summary>svg{transform:rotate(90deg)}
 .hl{display:flex;flex-direction:column;font-size:14px;border-top:1px solid var(--s2);padding-top:8px}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 .iosh{display:flex;gap:12px;align-items:flex-start;background:var(--s1);border:1px solid var(--acc);border-radius:16px;padding:14px;text-align:left}.iosh .grow{display:flex;flex-direction:column;gap:4px}.iosh .grow>b{font-size:15px}.iosh .sm b{font-size:inherit;color:var(--ink)}.authb .iosh{margin-bottom:12px}.iosh svg{flex:none;margin-top:2px}.iosh .x{background:none;border:0;color:var(--mut);font-size:22px;line-height:1;padding:0 2px}
+.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px}.uin{position:relative;display:block}.uin input{padding-right:42px!important}.uin i{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-style:normal;font-size:13px;color:var(--mut);pointer-events:none}.h2n{font-weight:400;font-size:13px;color:var(--mut)}
+.mrow{display:flex;align-items:baseline;gap:8px;padding:9px 0;border-top:1px solid var(--line)}.mrow:first-child{border-top:0}.mrow .num{font-size:17px;font-weight:700}.mrow .df{min-width:52px;text-align:right;font-size:13px}
 </style>
 </head>
 <body>
@@ -732,7 +734,7 @@ async function cloudSync(first){
  }catch(e){
   if(e.code===403&&!isCoach){logout(true);return toast('Giriş bilgilerin değişti. Hocanın verdiği yeni şifreyle gir.')}
   if(e.message!=='NOAUTH'){console.warn(e);if(first)toast(e.code===403?'Yetki hatası: Firebase güvenlik kurallarını kontrol et.':'Buluta bağlanılamadı; kayıtlar telefonda tutuluyor.')}}}
-const stuOf=d=>{const u=fdec(d);return {key:did(d),name:u.name||'',phone:u.phone||did(d),goal:u.goal||'',note:u.note||'',noteAt:u.noteAt||'',alias:u.alias||'',archived:u.archived==='1',created:u.created||'',last:u.last||'',prog:jp(u.prog,null),progAt:u.progAt||'',recent:jp(u.recent,[])||[],weights:(jp(u.weights,[])||[]).filter(okW)}};
+const stuOf=d=>{const u=fdec(d);return {key:did(d),name:u.name||'',phone:u.phone||did(d),goal:u.goal||'',note:u.note||'',noteAt:u.noteAt||'',alias:u.alias||'',archived:u.archived==='1',created:u.created||'',last:u.last||'',prog:jp(u.prog,null),progAt:u.progAt||'',recent:jp(u.recent,[])||[],weights:(jp(u.weights,[])||[]).filter(okW),info:jp(u.info,null)||{},meas:(jp(u.meas,[])||[]).filter(okM)}};
 async function loadCoach(){try{const [us,ts]=await Promise.all([flist('users'),flist('templates')]);
  STU=us.filter(d=>did(d)!=='coach').map(stuOf);
  TPLS=ts.map(d=>{const t=fdec(d);return {id:did(d),name:t.name||'Program',prog:jp(t.prog,null),updated:t.updated||''}}).filter(t=>okProg(t.prog)).sort((a,b)=>a.name.localeCompare(b.name,'tr'));
@@ -814,12 +816,46 @@ ${!stuLoaded?'<div class="card pad mut sm">Yükleniyor…</div>':act.length?`<di
 <div class="card">${list.map(row).join('')||'<div class="pad mut sm">Bu listede öğrenci yok.</div>'}</div>
 <div class="lgd2 mut xs"><span><i class="dot ok"></i>3 gün içinde</span><span><i class="dot mid"></i>4–7 gün</span><span><i class="dot bad"></i>7+ gün</span></div><button class="txt" data-act="csync">Listeyi Yenile</button>`:`<div class="card pad empty"><b>Henüz öğrencin yok</b><span class="mut sm">Öğrencini ekle, programını hazırla ve giriş bilgilerini WhatsApp'tan gönder.</span><button class="go" data-act="addstu">+ İlk Öğrencini Ekle</button></div>`}
 ${arc.length?`<button class="txt" data-act="arct">${showArc?'Arşivi Gizle':'Arşivdekiler ('+arc.length+')'}</button>${showArc?`<div class="card">${arc.map(u=>`<div class="row"><span class="av"><span>${initials(u.name)}</span></span><span class="grow"><b>${esc(u.name)}</b><span class="mut sm">${esc(fmtPhone(u.phone))}</span></span><button class="go3 sm2b" data-act="unarc" data-u="${esc(u.key)}">Geri Al</button></div>`).join('')}</div>`:''}`:''}`}
+const MEAS=[['gogus','Göğüs'],['bel','Bel'],['kalca','Kalça'],['kol','Kol'],['bacak','Üst Bacak'],['boyun','Boyun']],LEVELS=['Yeni Başlayan','Orta','İleri'];
+let sf=null;
+const okM=e=>e&&typeof e==='object'&&/^\d{4}-\d{2}-\d{2}$/.test(e.d);
+const ageOf=y=>y?new Date().getFullYear()-y:0;
+const nIn=(k,l,u,f,a)=>`<label class="fld"><span class="mut sm">${l}</span><span class="uin"><input inputmode="${a||'decimal'}" data-${f===sf?'sf':'nf'}="${k}" value="${esc(f[k]||'')}" autocomplete="off" maxlength="6"${u?'':' placeholder="örn. 1995"'}>${u?`<i>${u}</i>`:''}</span></label>`;
+const chips=(k,arr,f)=>`<div class="regs wrap">${arr.map(([v,l])=>`<button class="seg ${f[k]===v?'on':''}" data-act="pfc" data-k="${k}" data-v="${v}" aria-pressed="${f[k]===v}">${l}</button>`).join('')}</div>`;
+function infoForm(f){const da=f===sf?'sf':'nf';return `<h2>Temel Bilgiler <span class="h2n">isteğe bağlı</span></h2>${chips('sex',[['E','Erkek'],['K','Kadın']],f)}
+<div class="f2" style="grid-template-columns:repeat(3,minmax(0,1fr))">${nIn('by','Doğum Yılı','',f,'numeric')}${nIn('boy','Boy','cm',f)}${nIn('kg','Kilo','kg',f)}</div>
+<h2>Vücut Ölçüleri <span class="h2n">isteğe bağlı</span></h2><div class="f2">${MEAS.map(([k,l])=>nIn(k,l,'cm',f)).join('')}</div>
+<h2>Seviyesi</h2>${chips('lvl',LEVELS.map(x=>[x,x]),f)}
+<label class="fld"><span class="mut sm">Sağlık Durumu / Sakatlık</span><textarea class="ta2" style="background:var(--s1)" data-${da}="hlt" rows="2" maxlength="300" placeholder="Örn: bel fıtığı, diz ağrısı, tansiyon">${esc(f.hlt||'')}</textarea></label>`}
+/* formu okur: hata varsa {err}, yoksa {info, meas, kg} */
+function readInfo(f){const bad=[],n=(k,l,a,b)=>{const t=String(f[k]||'').trim();if(!t)return 0;const v=/^\d+([.,]\d+)?$/.test(t)?Math.round(numv(t)*10)/10:0;if(!(v>=a&&v<=b)){bad.push(`${l} ${a}–${b} arasında olmalı.`);return 0}return v};
+ const y=new Date().getFullYear(),by=n('by','Doğum yılı',y-95,y-8);let boy=String(f.boy||'').trim();if(/^[12][.,]\d{1,2}$/.test(boy))f.boy=String(Math.round(numv(boy)*100));
+ boy=n('boy','Boy',100,230);const kg=n('kg','Kilo',30,300),m={};for(const [k,l] of MEAS){const v=n(k,l,k==='kol'||k==='boyun'?15:30,k==='kol'||k==='boyun'?80:220);if(v)m[k]=v}
+ if(bad.length)return{err:bad[0]};return{info:{sex:f.sex||'',by,boy,lvl:f.lvl||'',hlt:String(f.hlt||'').trim().slice(0,300)},meas:m,kg}}
+function infoCards(u){const I=u.info||{},M=u.meas||[],lw=u.weights[u.weights.length-1],L=[];
+ if(I.sex)L.push(['Cinsiyet',I.sex==='K'?'Kadın':'Erkek']);if(I.by)L.push(['Yaş',ageOf(I.by)]);if(I.boy)L.push(['Boy',fmt(I.boy)+' cm']);if(I.boy&&lw)L.push(['Vücut Kitle İndeksi',fmt(Math.round(+lw.kg/((I.boy/100)**2)*10)/10)]);if(I.lvl)L.push(['Seviye',esc(I.lvl)]);
+ const mr=MEAS.map(([k,l])=>{const a=M.filter(e=>e[k]);if(!a.length)return '';const z=a[a.length-1][k],d=Math.round((z-a[0][k])*10)/10;return `<div class="mrow"><span class="grow">${l}</span><span class="num">${fmt(z)} cm</span><span class="df mut">${a.length>1?(d?sgn(d):'aynı'):''}</span></div>`}).join('');
+ return `<h2>Bilgiler</h2>${I.hlt?`<div class="card pad"><span class="lbl warn">Sağlık Durumu</span><span class="ntx">${esc(I.hlt)}</span></div>`:''}${L.length?`<div class="card pad" style="gap:0">${L.map(([a,b])=>`<div class="mrow"><span class="grow mut">${a}</span><b>${b}</b></div>`).join('')}</div>`:''}
+${mr?`<div class="card pad" style="gap:0"><span class="lbl" style="padding-bottom:6px">Ölçüler · ${esc(relDay(M[M.length-1].d))}</span>${mr}${M.length>1?'<span class="mut xs" style="padding-top:8px">Sağdaki sayı ilk ölçüme göre fark (cm).</span>':''}</div>`:''}
+${L.length||mr||I.hlt?'':'<div class="card pad"><span class="mut sm">Boy, kilo ve ölçüler henüz girilmedi.</span></div>'}<button class="go3" data-act="sinfo">${L.length||mr?'Bilgi ve Ölçüleri Güncelle':'Bilgi ve Ölçü Gir'}</button>`}
+function openInfo(u){const I=u.info||{},M=u.meas||[],lw=u.weights[u.weights.length-1],t=v=>v?String(v).replace('.',','):'';sf={sex:I.sex||'',by:t(I.by),boy:t(I.boy),lvl:I.lvl||'',hlt:I.hlt||'',kg:t(lw&&lw.kg)};
+ for(const [k] of MEAS){const a=M.filter(e=>e[k]);sf[k]=a.length?t(a[a.length-1][k]):''}go('sinfo')}
+function vSInfo(){const u=STU.find(x=>x.key===stuSel);if(!u||!sf){view='coach';return vCoach()}
+ return hdr(esc(u.name),'stuback')+`<span class="mut sm">Değişen değerler bugünün tarihiyle kaydedilir, eskileri silinmez.</span>${infoForm(sf)}<button class="go" data-act="sisave" ${busy?'disabled':''}>${busy?'Kaydediliyor…':'Kaydet'}</button>`}
+async function saveInfo(u){const r=readInfo(sf);if(r.err)return toast(r.err);busy=true;render(false);
+ try{const ud=fdec(await fsq('GET','users/'+u.key)),ws=(jp(ud.weights,[])||[]).filter(okW),ms=(jp(ud.meas,[])||[]).filter(okM),d=today(),up={info:r.info};
+  const lw=ws[ws.length-1];if(r.kg&&(!lw||+lw.kg!==r.kg)){const w=ws.filter(e=>e.d!==d);w.push({d,kg:r.kg});w.sort((a,b)=>a.d.localeCompare(b.d));up.weights=w}
+  const ch={};for(const [k,v] of Object.entries(r.meas)){const a=ms.filter(e=>e[k]);if(!a.length||a[a.length-1][k]!==v)ch[k]=v}
+  if(Object.keys(ch).length){const o=ms.find(e=>e.d===d);up.meas=ms.filter(e=>e.d!==d).concat([Object.assign({},o||{},ch,{d})]).sort((a,b)=>a.d.localeCompare(b.d))}
+  if(r.info.by)up.prof={age:ageOf(r.info.by),sex:r.info.sex==='K'?'K':'E'};
+  await fset('users/'+u.key,up,true);u.info=r.info;u.weights=up.weights||ws;u.meas=up.meas||ms;busy=false;sf=null;go('stu');toast('Bilgiler kaydedildi.')}
+ catch(e){busy=false;toast(aerr(e.message));render(false)}}
 function vAddStu(){if(!nf)nf={name:'',phone:'',pw:genPw(),goal:'',kg:''};
  return hdr('Öğrenci Ekle','coach')+`<label class="fld"><span class="mut sm">Ad Soyad</span><input data-nf="name" value="${esc(nf.name)}" maxlength="40" autocomplete="off"></label>
 <label class="fld"><span class="mut sm">Telefon (giriş için)</span><input type="tel" inputmode="tel" data-nf="phone" value="${esc(nf.phone)}" placeholder="05xx xxx xx xx"></label>
 <label class="fld"><span class="mut sm">Şifre</span><span class="pwr"><input inputmode="numeric" data-nf="pw" value="${esc(nf.pw)}" maxlength="20"><button class="go3 sm2b" data-act="nfpw">Yenile</button></span></label>
 <h2>Hedefi</h2><div class="regs wrap">${GOALS.map(g=>`<button class="seg ${nf.goal===g?'on':''}" data-act="nfg" data-g="${g}" aria-pressed="${nf.goal===g}">${g}</button>`).join('')}</div>
-<label class="fld"><span class="mut sm">Başlangıç Kilosu (isteğe bağlı)</span><input inputmode="decimal" data-nf="kg" value="${esc(nf.kg)}" placeholder="kg"></label>
+${infoForm(nf)}
 <button class="go" data-act="nfsave" ${busy?'disabled':''}>${busy?'Kaydediliyor…':'Öğrenciyi Kaydet'}</button>`}
 function credMsg(c){const l=appLink();return `Merhaba ${c.name.split(' ')[0]}! FitHocam giriş bilgilerin:\nTelefon: ${fmtPhone(c.phone)}\nŞifre: ${c.pw}${l?'\nUygulama: '+l:'\nAndroid uygulaması: '+DEF_APK+'\niPhone: '+DEF_WEB+' adresini Safari\'de aç, Paylaş > Ana Ekrana Ekle'}\nGiriş yaptıktan sonra şifreni Özet > Hesabım bölümünden değiştirebilirsin.`}
 function vCred(){const c=cred;if(!c){view='coach';return vCoach()}
@@ -840,6 +876,7 @@ function vStu(){
  return hdr(esc(u.name||fmtPhone(u.phone)),'coach')+`<div class="stuh"><span class="mut sm">${esc(fmtPhone(u.phone))}${u.goal?' · '+esc(u.goal):''}</span><button class="txt wa2" data-act="wa" data-u="${esc(u.key)}">WhatsApp'tan Yaz</button></div>
 <div class="sumg"><div class="card pad"><span class="mut sm">Bu Hafta</span><span class="num tl">${P?s.wk+'/'+s.tg:s.wk}</span></div><div class="card pad"><span class="mut sm">Son Antrenman</span><span class="num tl2">${s.lw?esc(relDay(s.lw.d)):'–'}</span></div><div class="card pad"><span class="mut sm">Toplam Antrenman</span><span class="num tl">${total}</span></div><div class="card pad"><span class="mut sm">Kilo</span><span class="num tl2">${lw?fmt(+lw.kg)+' kg':'–'}${lw&&fw&&lw!==fw?` <span class="sm ${(+lw.kg)-(+fw.kg)<0?'acc':'mut'}">${sgn((+lw.kg)-(+fw.kg))}</span>`:''}</span></div></div>
 <h2>Son 4 Hafta</h2><div class="card pad">${weekBars(u)}</div>
+${infoCards(u)}
 <h2>Hocanın Notu</h2><div class="card pad"><textarea class="ta2" data-cn="1" rows="3" maxlength="500" placeholder="Öğrencinin ana ekranında görünür. Örn: Bu hafta squat'ta kiloyu 2,5 kg artır.">${esc(cnote)}</textarea><button class="go3" data-act="cnsave">${u.note?'Notu Güncelle':'Notu Gönder'}</button>${u.noteAt?`<span class="mut xs">Son gönderim: ${esc(relDay(u.noteAt))}</span>`:''}</div>
 <h2>Program</h2>${P?`<div class="card"><div class="row"><span class="grow"><b>${esc(progName(P))}</b><span class="mut sm">${esc(TPL[P.t].n)} · ${ptd(P).map(d=>WD[d]).join(' ')}</span></span></div>${P.days.map((d,i)=>{const D=PD[d.k];return D?`<div class="row"><span class="badge ${i?'':'acc'}">${typeof d.wd==='number'?WD[d.wd]:i+1}</span><span class="grow"><b class="fit">${esc(D.def)}</b><span class="mut sm">${D.list.length} hareket · ~${D.min} dk</span></span></div>`:''}).join('')}</div>
 <div class="two"><button class="go" data-act="sedit">Düzenle</button><button class="go3" data-act="sset">Başka Program</button></div><button class="txt" data-act="s2tpl">Programlarıma Kaydet</button>`:`<div class="card pad"><span class="mut sm">Bu öğrenciye henüz program atanmadı.</span></div><button class="go" data-act="sset">Program Ata</button>`}
@@ -851,12 +888,13 @@ async function openStu(key){stuSel=key;stuSess=null;const u=STU.find(x=>x.key===
 async function addStu(){const f=nf,ph=normPhone(f.phone),nm=String(f.name).trim(),pw=String(f.pw).trim();
  if(nm.length<2)return toast('Öğrencinin adını yaz.');if(!okPhone(ph))return toast('Telefonu 05xx xxx xx xx şeklinde yaz.');if(pw.length<6)return toast('Şifre en az 6 karakter olmalı.');
  const ex=STU.find(u=>u.key===ph);if(ex)return toast(ex.archived?'Bu numara arşivde. Arşivden geri alabilirsin.':'Bu numara zaten kayıtlı: '+ex.name);
+ const ri=readInfo(f);if(ri.err)return toast(ri.err);
  busy=true;render(false);
  try{let al=ph+'@'+ALIAS;try{await idp('signUp',{email:al,password:pw,returnSecureToken:false})}catch(e){if(!/EMAIL_EXISTS/.test(e.message))throw e;al=ph+'.'+Date.now().toString(36)+'@'+ALIAS;await idp('signUp',{email:al,password:pw,returnSecureToken:false})}
-  const kg=parseFloat(String(f.kg).replace(',','.')),ws=kg>=30&&kg<=300?[{d:today(),kg:Math.round(kg*10)/10}]:[];
-  const doc={name:nm,phone:ph,goal:f.goal||'',alias:al,created:new Date().toISOString(),weights:ws,recent:[],archived:''};
+  const ws=ri.kg?[{d:today(),kg:ri.kg}]:[],ms=Object.keys(ri.meas).length?[Object.assign({d:today()},ri.meas)]:[];
+  const doc={name:nm,phone:ph,goal:f.goal||'',alias:al,created:new Date().toISOString(),weights:ws,recent:[],archived:'',info:ri.info,meas:ms};if(ri.info.by)doc.prof={age:ageOf(ri.info.by),sex:ri.info.sex==='K'?'K':'E'};
   await fset('users/'+ph,doc);await fset('logins/'+ph,{email:al});
-  STU.unshift({key:ph,name:nm,phone:ph,goal:doc.goal,note:'',noteAt:'',alias:al,archived:false,created:doc.created,last:'',prog:null,progAt:'',recent:[],weights:ws});
+  STU.unshift({key:ph,name:nm,phone:ph,goal:doc.goal,note:'',noteAt:'',alias:al,archived:false,created:doc.created,last:'',prog:null,progAt:'',recent:[],weights:ws,info:ri.info,meas:ms});
   cred={name:nm,phone:ph,pw};stuSel=ph;stuSess=[];cnote='';nf=null;busy=false;go('cred')}
  catch(e){busy=false;toast(aerr(e.message));render(false)}}
 async function resetStuPw(u){const pw=genPw();busy=true;
@@ -933,9 +971,12 @@ function cloudAct(a,d){
  if(a==='nfpw'){nf.pw=genPw();return render(false)}
  if(a==='nfg'){nf.goal=nf.goal===d.g?'':d.g;return render(false)}
  if(a==='nfsave')return addStu();
+ if(a==='pfc'){const f=view==='sinfo'?sf:nf;if(!f)return;f[d.k]=f[d.k]===d.v?'':d.v;return render(false)}
  if(a==='credwa'){if(!cred)return;return openUrl(waUrl(cred.phone,credMsg(cred)))}
  if(a==='credcp'){if(!cred)return;const t=credMsg(cred);if(window.AndroidApp&&AndroidApp.shareText){AndroidApp.shareText(t);return}if(navigator.share){navigator.share({text:t}).catch(()=>{});return}try{navigator.clipboard.writeText(t).then(()=>toast('Mesaj kopyalandı.'),()=>toast('Kopyalanamadı.'))}catch(e){toast('Kopyalanamadı.')}return}
  const u=STU.find(x=>x.key===(d.u||stuSel));
+ if(a==='sinfo'&&u)return openInfo(u);
+ if(a==='sisave'&&u)return saveInfo(u);
  if(a==='wa'&&u)return openUrl(waUrl(u.phone,''));
  if(a==='cnsave'&&u){const t=String(cnote).trim().slice(0,500),at=new Date().toISOString();busy=true;fset('users/'+u.key,{note:t,noteAt:t?at:''},true).then(()=>{u.note=t;u.noteAt=t?at:'';busy=false;toast(t?'Not öğrenciye gönderildi.':'Not kaldırıldı.');render(false)},e=>{busy=false;toast(aerr(e.message))});return}
  if(a==='sedit'&&u&&u.prog){EDT={kind:'stu',key:u.key,name:u.name,prog:JSON.parse(JSON.stringify(u.prog))};return openBuild(null,3)}
@@ -974,10 +1015,11 @@ function cloudAct(a,d){
   const doit=async()=>{busy=true;render(false);let ok=0;for(const k of ks){try{const p=JSON.parse(JSON.stringify(t.prog));p.from=t.id;p.name=t.name;await stuSaveProg(k,p);ok++}catch(e){}}busy=false;asel=new Set();toast(ok===ks.length?`${ok} öğrenciye gönderildi.`:`${ok}/${ks.length} öğrenciye gönderilebildi.`);go('tpl')};
   return had?ask(`${had} öğrencinin mevcut programı “${esc(t.name)}” ile değişecek. Devam edilsin mi?`,'Gönder',doit):doit()}
 }
-const CACTS=['am','auth','logout','pw','pwsave','csync','coach','progs','set','stuf','arct','stu','stuback','addstu','nfpw','nfg','nfsave','credwa','credcp','wa','cnsave','sedit','sset','s2tpl','spw','sarc','unarc','ptab','exreg','exed','vidopen','vidsave','viddel','exdel','newex','nxg','nxm','nxk','nxsave','newtpl','tpl','tplback','tedit','tcopy','tdel','assign','asel','aall','asend'];
+const CACTS=['am','auth','logout','pw','pwsave','csync','coach','progs','set','stuf','arct','stu','stuback','addstu','nfpw','nfg','nfsave','pfc','sinfo','sisave','credwa','credcp','wa','cnsave','sedit','sset','s2tpl','spw','sarc','unarc','ptab','exreg','exed','vidopen','vidsave','viddel','exdel','newex','nxg','nxm','nxk','nxsave','newtpl','tpl','tplback','tedit','tcopy','tdel','assign','asel','aall','asend'];
 function cloudInput(t){const ds=t.dataset;
  if(ds.af){af[ds.af]=t.value.slice(0,80);return true}
- if(ds.nf){nf[ds.nf]=t.value.slice(0,ds.nf==='name'?40:20);return true}
+ if(ds.nf){nf[ds.nf]=t.value.slice(0,ds.nf==='hlt'?300:ds.nf==='name'?40:20);return true}
+ if(ds.sf){if(sf)sf[ds.sf]=t.value.slice(0,ds.sf==='hlt'?300:20);return true}
  if(ds.cn){cnote=t.value.slice(0,500);return true}
  if(ds.vid){vidIn=t.value.slice(0,300);return true}
  if(ds.nx){nx[ds.nx]=t.value.slice(0,ds.nx==='tip'?300:ds.nx==='v'?300:50);return true}
@@ -1071,14 +1113,14 @@ function vHist(){
   return `<details class="card hist"><summary><span class="badge ${s.day===pdays()[0]?'acc':''}">${ini(s)}</span><span class="grow"><b>${esc(longDate(s.date))}</b><span class="mut sm">${sdnE(s)} · ${esc(s.done)} set · ${esc(s.dur)} dk${s.vol?' · '+vfmt(s.vol)+' kg':''}${s.kcal?' · ~'+vfmt(s.kcal)+' kcal':''}</span></span>${ic.chev}</summary><div class="hb">${lines}<button class="go3" data-act="opensum" data-id="${esc(s.id)}">Özet Kartını Aç</button><button class="txt danger" data-act="delsess" data-id="${esc(s.id)}">Bu Kaydı Sil</button></div></details>`}).join('')}
 
 function render(top){
- const CO=['coach','stu','addstu','cred','progs','tpl','assign','exed','newex','set'];
+ const CO=['coach','stu','sinfo','addstu','cred','progs','tpl','assign','exed','newex','set'];
  if(CLOUD&&!AU)view='auth';
  else if(CLOUD&&!isCoach&&!S.prog){if(!['wait','stats','pw','hist','done','cardio','weight'].includes(view))view='wait'}
  else if(!CLOUD&&!S.prog&&view!=='build')view='build';
  else if(view==='wait'||view==='auth')view=isCoach?'coach':'home';
  if(!isCoach&&CO.includes(view))view='home';
  if(EDT&&view!=='build')EDT=null;
- const V={stats:vStats,done:vDone,weight:vWeight,auth:vAuth,wait:vWait,coach:vCoach,stu:vStu,addstu:vAddStu,cred:vCred,progs:vProgs,tpl:vTpl,assign:vAssign,exed:vExEd,newex:vNewEx,set:vSet,pw:vPw,build:vBuild,cardio:vCardio,day:vDay,ex:vEx,hist:vHist};
+ const V={stats:vStats,done:vDone,weight:vWeight,auth:vAuth,wait:vWait,coach:vCoach,stu:vStu,sinfo:vSInfo,addstu:vAddStu,cred:vCred,progs:vProgs,tpl:vTpl,assign:vAssign,exed:vExEd,newex:vNewEx,set:vSet,pw:vPw,build:vBuild,cardio:vCardio,day:vDay,ex:vEx,hist:vHist};
  const h=(V[view]||vHome)();
  const NI=(act,on,icon,l)=>`<button data-act="${act}" class="${on?'on':''}" ${on?'aria-current="page"':''}>${icon}<span>${l}</span></button>`;
  const IU='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.3-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.6.8 2.6 2.5 3 5.2"/></svg>',
@@ -1086,7 +1128,7 @@ function render(top){
   IG='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
  let nav='';
  if(!['auth','wait','build'].includes(view)){
-  if(isCoach){const cv=['coach','stu','addstu','cred'].includes(view),pv=['progs','tpl','assign','exed','newex'].includes(view),sv=['set','pw'].includes(view);
+  if(isCoach){const cv=['coach','stu','sinfo','addstu','cred'].includes(view),pv=['progs','tpl','assign','exed','newex'].includes(view),sv=['set','pw'].includes(view);
    nav=`<nav class="nav n4" aria-label="Ana menü">${NI('coach',cv,IU,'Öğrenciler')}${NI('progs',pv,IL,'Programlar')}${NI('home',!cv&&!pv&&!sv,ic.dumb,'Antrenmanım')}${NI('set',sv,IG,'Ayarlar')}</nav>`}
   else if(S.prog)nav=`<nav class="nav" aria-label="Ana menü">${NI('home',!['hist','stats','pw'].includes(view),ic.dumb,'Antrenman')}${NI('stats',view==='stats'||view==='pw',ic.chart,'Özet')}${NI('hist',view==='hist',ic.clock,'Geçmiş')}</nav>`}
  const sh=sheet?`<div class="ov"><div class="sheet" role="dialog" aria-modal="true" aria-label="Onay"><p>${sheet.msg}</p><div class="two"><button class="go3" data-act="sno">Vazgeç</button><button class="go ${sheet.danger?'red':''}" data-act="sok">${sheet.ok}</button></div></div></div>`:'';
