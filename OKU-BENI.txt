@@ -19,7 +19,8 @@ BİR KEZ YAPILACAKLAR
    Actions sekmesinde "Web" çalışınca linkin çıkar: https://KULLANICI.github.io/DEPO/
 4) APK: her güncellemede otomatik yenilenen sabit indirme linki:
    https://github.com/kemalturan25/antrenman/releases/download/apk/FitHocam.apk
-   Web (iPhone ve bilgisayar için): https://kemalturan25.github.io/antrenman/
+   Web (iPhone ve bilgisayar için): https://fithocam.web.app
+   iPhone'da: Safari'de aç > Paylaş > Ana Ekrana Ekle. Uygulama gibi açılır.
 
 İLK GİRİŞ (HOCA)
 - Uygulamayı aç > "Hoca Girişi" > "Hesap Oluştur" > kemalturan25@hotmail.com ve şifre.
@@ -40,3 +41,9 @@ APK HAKKINDA
 - APK'lar app/fithocam.jks anahtarıyla imzalanır; bu dosyayı silme, yoksa güncellemeler
   eski sürümün üzerine kurulamaz.
 - Güncelleme yaparken app/build.gradle içindeki versionCode'u bir artır.
+
+FIREBASE HOSTING (web sürümü: https://fithocam.web.app)
+- Firebase konsolu > Proje ayarları > Hizmet hesapları > "Yeni özel anahtar oluştur" ile JSON indir.
+- GitHub depo > Settings > Secrets and variables > Actions > New repository secret
+  Ad: FIREBASE_SERVICE_ACCOUNT   Değer: JSON dosyasının tüm içeriği
+- Her yüklemede "Firebase Hosting" iş akışı web sürümünü günceller.
