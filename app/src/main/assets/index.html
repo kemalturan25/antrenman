@@ -728,6 +728,10 @@ function vCardio(){
 /* ---- bulut (Firebase, REST) ---- */
 const FB={key:'AIzaSyD8XchIj-2Xb12EIqgLFnY4duhvlnso2zQ',pid:'fithocam'},COACH='kemalturan25@hotmail.com',ALIAS='fithocam.app';
 const CLOUD=!window.claude;
+/* BUILD yayınlarken damgalanır; damga yoksa (APK, deneme) web güncelleme denetimi çalışmaz */
+const BUILD='__BUILD__',FIGV='35c44da8ab';
+let updTo='',updAt=0;
+const WEBV=CLOUD&&!window.AndroidApp&&!BUILD.startsWith('__');
 const FSB=`https://firestore.googleapis.com/v1/projects/${FB.pid}/databases/(default)/documents`;
 let AU=null,isCoach=false,lockProg=false,STU=[],TPLS=[],stuSel=null,stuSess=null,EDT=null,authM='stu',af={id:'',pw:'',pw2:''},busy=false,stuQ='',stuF='all',showArc=false,VID={},CUST=[],cseen={},nf=null,cred=null,tplSel=null,asel=new Set(),exQ='',exReg='Göğüs',exSel=null,vidIn='',ptab='tpl',stuLoaded=false,cnote='',nx=null,fbDraft='';
 try{AU=JSON.parse(localStorage.getItem('fh-auth2')||'null');if(!AU||!AU.key||!AU.rt)AU=null}catch(e){AU=null}
@@ -1014,7 +1018,7 @@ ${window.AndroidApp&&AndroidApp.setReminder?`<div class="card pad"><span class="
 <button class="go3" data-act="pw">Şifremi Değiştir</button><button class="go3" data-act="csync">Verileri Yenile</button>
 <div class="card pad"><span class="lbl">Eski Kayıtları Aktar</span><span class="mut sm">Eski uygulamada Özet › Yedeği İndir ile aldığın dosyayı seç; antrenmanların hesabına eklenir.</span><label class="go3 fl">Yedek Dosyası Seç<input type="file" accept=".json,application/json" data-bk="1" class="fin" aria-label="Yedek dosyası seç"></label></div>
 <button class="txt danger" data-act="logout">Çıkış Yap</button>
-<span class="mut xs" style="text-align:center">FitHocam 2.3</span>`}
+<span class="mut xs" style="text-align:center">FitHocam 2.3.1</span>`}
 let edBusy=false;
 async function stuSaveProg(key,p){const u=STU.find(x=>x.key===key);const at=new Date().toISOString();await fset('users/'+key,{prog:p,progAt:at},true);if(u){u.prog=JSON.parse(JSON.stringify(p));u.progAt=at}}
 function cloudAct(a,d){
@@ -1336,9 +1340,6 @@ function applyRem(){try{if(window.AndroidApp&&AndroidApp.setReminder){const r=S.
 try{const v=sessionStorage.getItem('fh-view');sessionStorage.removeItem('fh-view');if(AU&&['coach','progs','stats','hist'].includes(v))view=v}catch(e){}
 render(true);autoClose();applyRem();if(CLOUD&&AU)cloudSync(true);
 /* ---- web: her açılışta güncel sürüm. BUILD ve version.json yayınlarken damgalanır; damga yoksa (APK, deneme) çalışmaz ---- */
-const BUILD='__BUILD__',FIGV='35c44da8ab';
-let updTo='',updAt=0;
-const WEBV=CLOUD&&!window.AndroidApp&&!BUILD.startsWith('__');
 /* yarım kalan yazı, form ya da antrenman varken yenileme yapılmaz, uygun ekrana geçince yapılır */
 function updSafe(){if(NETN||busy||sheet||pv3||pvK)return false;const e=document.activeElement;if(e&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName))return false;
  if(view==='auth')return !af.id&&!af.pw;
